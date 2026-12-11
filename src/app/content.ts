@@ -36,12 +36,13 @@ const tooltipEvent = async (selection: Selection) => {
       //     });
       //   });
       chrome.runtime.sendMessage({ selectedText }, (response) => {
-        tooltipRoot.innerText = response
         if (chrome.runtime.lastError) {
           // Handle the error, as the context might be invalidated
           console.error('Error sending message:', chrome.runtime.lastError)
-        } else {
-          console.log(response)
+        } else if (response?.meanings?.length) {
+          tooltipRoot.innerText = `${selectedText}\n${response.meanings.join(
+            '\n',
+          )}`
         }
       })
     }

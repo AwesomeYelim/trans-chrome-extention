@@ -1,33 +1,13 @@
-const config = {
-  headers: {
-    'X-Naver-Client-Id': 'S3GDTg2lKCPUYCK7W0ky',
-    'X-Naver-Client-Secret': 'xC_9vS5aQi',
-  },
-}
-const apiUrl = 'https://openapi.naver.com/v1/papago/n2mt'
+const apiUrl = 'https://vocanism.vercel.app/api/lookup'
 
-chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
-  try {
-    const res = await fetch(apiUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...config.headers,
-      },
-      body: JSON.stringify({
-        source: 'en',
-        target: 'ko',
-        text: message.selectedText,
-      }).replace(/\s/g, ''),
+// 비동기 응답을 보내려면 리스너가 async 가 아니라 true 를 바로 돌려줘야 한다
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  fetch(`${apiUrl}?word=${encodeURIComponent(message.selectedText.trim())}`)
+    .then((res) => res.json())
+    .then((data) => sendResponse({ meanings: data.meanings }))
+    .catch((error) => {
+      console.error('Error during lookup:', error)
+      sendResponse({ error: String(error) })
     })
-
-    const responseData = await res.json()
-    console.log(responseData.message.result.translatedText)
-    sendResponse({ response: responseData.message.result.translatedText })
-    return true
-  } catch (error) {
-    console.error('Error during translation:', error)
-    sendResponse({ error })
-  }
   return true
 })

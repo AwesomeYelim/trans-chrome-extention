@@ -24,6 +24,7 @@
     "declarativeContent",
     "scripting"
   ],
+  "host_permissions": ["https://vocanism.vercel.app/*"],
   "content_scripts": [
     {
       "matches": ["https://*/*"],
